@@ -28,9 +28,10 @@ assert.ok(html.includes('await Nostr.verifySigned(ev)'), 'un événement Nostr r
 assert.ok(html.includes('unwrapNip17'), 'le lecteur NIP-17 doit rester présent');
 assert.ok(html.includes("console.error('THRENYX_BOOT_ERROR');"), 'le démarrage doit journaliser uniquement un marqueur sans détails sensibles');
 assert.ok(!html.includes("console.error('THRENYX_BOOT_ERROR',e);"), 'le démarrage ne doit pas journaliser l’objet d’erreur');
-assert.ok(sw.includes("const CACHE='threnyx-pwa-v32'"), 'le cache PWA doit être explicitement versionné');
+assert.ok(sw.includes("const CACHE='threnyx-pwa-v33'"), 'le cache PWA doit être explicitement versionné');
 assert.ok(sw.includes("keys.filter(k=>k.startsWith('threnyx-pwa-')&&k!==CACHE)"), 'les anciens caches Threnyx doivent être nettoyés à l’activation');
 assert.ok(sw.includes('GENERIC_PUSH_OPTIONS') && !sw.includes('event.data.json') && !sw.includes('data.body'), 'une notification push ne doit jamais exposer la charge utile sur l’écran verrouillé');
+assert.ok(sw.includes("addEventListener('pushsubscriptionchange'") && sw.includes('THRENYX_PUSH_SUBSCRIPTION_CHANGED'), 'le SW doit signaler une rotation d’abonnement push sans appel externe ni secret');
 assert.ok(sw.includes('isWithinScope(') && !sw.includes('client.navigate('), 'le clic sur notification doit focaliser l’onglet du scope sans navigation destructive');
 assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le cache SW doit respecter no-store et fournir un secours hors-ligne propre');
 
@@ -92,15 +93,15 @@ assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le
   });
 
   // 1. activate : suppression des anciens caches threnyx-pwa-* uniquement
-  ensureCache('threnyx-pwa-v30');
   ensureCache('threnyx-pwa-v31');
   ensureCache('threnyx-pwa-v32');
+  ensureCache('threnyx-pwa-v33');
   ensureCache('autre-app-v1');
   let waitPromise = null;
   listeners.get('activate')({ waitUntil: p => { waitPromise = p; } });
   await waitPromise;
-  assert.deepEqual(deletedCaches.sort(), ['threnyx-pwa-v30', 'threnyx-pwa-v31'], 'les anciens caches threnyx-pwa-* doivent être supprimés');
-  assert.ok(cacheStore.has('threnyx-pwa-v32') && cacheStore.has('autre-app-v1'), 'le cache actif et les caches tiers doivent être préservés');
+  assert.deepEqual(deletedCaches.sort(), ['threnyx-pwa-v31', 'threnyx-pwa-v32'], 'les anciens caches threnyx-pwa-* doivent être supprimés');
+  assert.ok(cacheStore.has('threnyx-pwa-v33') && cacheStore.has('autre-app-v1'), 'le cache actif et les caches tiers doivent être préservés');
   assert.equal(claimed, true, 'activate doit réclamer les clients');
 
   // 2. push : ne jamais lire event.data ni fuiter de contenu sensible
@@ -128,8 +129,10 @@ assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le
     visibilityState,
     focusedCount: 0,
     navigatedCount: 0,
+    messages: [],
     async focus() { this.focusedCount += 1; },
     async navigate() { this.navigatedCount += 1; },
+    postMessage(msg) { this.messages.push(msg); },
   });
   const landingTab = mkClient('https://mateorey22.github.io/threnyx-landing/', { focused: true, visibilityState: 'visible' });
   const appHidden = mkClient('https://mateorey22.github.io/threnyx/', { focused: false, visibilityState: 'hidden' });
@@ -159,8 +162,17 @@ assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le
   await waitPromise;
   assert.deepEqual(openWindowCalls, ['https://mateorey22.github.io/threnyx/'], 'en l’absence d’onglet dans le scope, openWindow doit ouvrir le scope exact');
 
+  // 3b. pushsubscriptionchange : notifie uniquement les fenêtres dans le scope, sans appel réseau
+  currentWindows = [landingTab, appVisible];
+  waitPromise = null;
+  listeners.get('pushsubscriptionchange')({ waitUntil: p => { waitPromise = p; } });
+  await waitPromise;
+  assert.equal(appVisible.messages.length, 1);
+  assert.equal(appVisible.messages[0].type, 'THRENYX_PUSH_SUBSCRIPTION_CHANGED');
+  assert.equal(landingTab.messages.length, 0, 'pushsubscriptionchange ne doit pas notifier un onglet hors scope');
+
   // 4. fetch : respect de Cache-Control: no-store et secours hors ligne propre
-  cacheStore.get('threnyx-pwa-v32').clear();
+  cacheStore.get('threnyx-pwa-v33').clear();
   mockFetch = async () => ({
     ok: true,
     status: 200,
@@ -175,7 +187,7 @@ assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le
   });
   await respPromise;
   await Promise.resolve();
-  assert.equal(cacheStore.get('threnyx-pwa-v32').size, 0, 'une réponse Cache-Control: no-store ne doit pas être mise en cache');
+  assert.equal(cacheStore.get('threnyx-pwa-v33').size, 0, 'une réponse Cache-Control: no-store ne doit pas être mise en cache');
 
   mockFetch = async () => { throw new Error('offline'); };
   respPromise = null;
@@ -187,7 +199,7 @@ assert.ok(sw.includes('no-store') && sw.includes('offlineNavigateResponse'), 'le
   assert.equal(offlineNav.status, 503, 'une navigation hors ligne sans cache doit retourner HTTP 503');
   assert.match(await offlineNav.text(), /Threnyx est hors ligne/);
 
-  cacheStore.get('threnyx-pwa-v32').set('./index.html', new Response('<html>shell</html>', { status: 200 }));
+  cacheStore.get('threnyx-pwa-v33').set('./index.html', new Response('<html>shell</html>', { status: 200 }));
   respPromise = null;
   listeners.get('fetch')({
     request: { method: 'GET', mode: 'no-cors', cache: 'default', url: 'https://mateorey22.github.io/threnyx/icon-192.png' },

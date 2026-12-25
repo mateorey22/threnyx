@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE='threnyx-pwa-v32';
+const CACHE='threnyx-pwa-v33';
 const SHELL = [
   './',
   './index.html',
@@ -146,6 +146,21 @@ self.addEventListener('push', event => {
     data: { url: target },
   };
   event.waitUntil(self.registration.showNotification(GENERIC_PUSH_TITLE, options));
+});
+
+self.addEventListener('pushsubscriptionchange', event => {
+  // Never store vault secrets or call external push relays directly from the Service Worker.
+  // Notify open in-scope windows so the unlocked app can renew or revoke the subscription honestly.
+  const target = resolveScopeUrl();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if (isWithinScope(client.url, target) && typeof client.postMessage === 'function') {
+          client.postMessage({ type: 'THRENYX_PUSH_SUBSCRIPTION_CHANGED' });
+        }
+      }
+    })
+  );
 });
 
 self.addEventListener('notificationclick', event => {
