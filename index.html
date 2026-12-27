@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OvJTVNyvsvIAwfjCMYezen7qL/1PqmsfR0wW8TeVtvs=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; connect-src 'self' wss: blob:; worker-src 'self' blob:; manifest-src 'self' blob:; font-src data:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aR1BCHrKRNRLbzI3O/3Fj1PKkJgc4fytO/bs89vhHto=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; connect-src 'self' wss: blob:; worker-src 'self' blob:; manifest-src 'self' blob:; font-src data:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'">
 <meta name="theme-color" content="#f5f8fc">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -402,15 +402,15 @@ details>*:not(summary){margin-top:10px}
       </div>
       <div class="search-bar"><input id="search" type="search" aria-label="Rechercher un contact ou un groupe" placeholder="Rechercher…"></div>
       <div class="tabs" role="tablist" aria-label="Navigation principale">
-        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="chats" aria-label="Messages"><span class="tab-ico" aria-hidden="true">💬</span><span>Messages</span><span class="cnt hidden" id="cnt-chats"></span></button>
-        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="status" aria-label="Statuts"><span class="tab-ico" aria-hidden="true">◎</span><span>Statuts</span></button>
-        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="calls" aria-label="Appels"><span class="tab-ico" aria-hidden="true">☎</span><span>Appels</span></button>
-        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="comm" aria-label="Groupes"><span class="tab-ico" aria-hidden="true">◈</span><span>Groupes</span></button>
+        <button type="button" class="tab active" id="tab-chats" role="tab" aria-selected="true" aria-controls="list-chats" data-tab="chats" aria-label="Messages"><span class="tab-ico" aria-hidden="true">💬</span><span>Messages</span><span class="cnt hidden" id="cnt-chats"></span></button>
+        <button type="button" class="tab" id="tab-status" role="tab" aria-selected="false" aria-controls="list-status" data-tab="status" aria-label="Statuts"><span class="tab-ico" aria-hidden="true">◎</span><span>Statuts</span></button>
+        <button type="button" class="tab" id="tab-calls" role="tab" aria-selected="false" aria-controls="list-calls" data-tab="calls" aria-label="Appels"><span class="tab-ico" aria-hidden="true">☎</span><span>Appels</span></button>
+        <button type="button" class="tab" id="tab-comm" role="tab" aria-selected="false" aria-controls="list-comm" data-tab="comm" aria-label="Groupes"><span class="tab-ico" aria-hidden="true">◈</span><span>Groupes</span></button>
       </div>
-      <div class="list" id="list-chats" role="tabpanel" aria-label="Liste des messages"></div>
-      <div class="list hidden" id="list-status" role="tabpanel" aria-label="Liste des statuts"></div>
-      <div class="list hidden" id="list-calls" role="tabpanel" aria-label="Historique des appels"></div>
-      <div class="list hidden" id="list-comm" role="tabpanel" aria-label="Liste des groupes"></div>
+      <div class="list" id="list-chats" role="tabpanel" aria-labelledby="tab-chats"></div>
+      <div class="list hidden" id="list-status" role="tabpanel" aria-labelledby="tab-status"></div>
+      <div class="list hidden" id="list-calls" role="tabpanel" aria-labelledby="tab-calls"></div>
+      <div class="list hidden" id="list-comm" role="tabpanel" aria-labelledby="tab-comm"></div>
       <button type="button" class="fab hidden" id="fab-status" aria-label="Publier un nouveau statut">+ Statut</button>
     </aside>
     <main id="main" aria-label="Conversation active">
@@ -3709,7 +3709,7 @@ const GRP={
       admins:[S.me.pub],lamport:1,unread:0,lastMsg:'',lastTs:0,pin:false,expire:0};
     S.groups.set(g.id,g);await DB.put('groups',g);
     await GRP.broadcast(g);
-    UI.renderChatList();UI.renderCommList();toast('>> GROUPE CREE: '+name.toUpperCase());
+    UI.renderChatList();UI.renderCommList();toast('Groupe créé : '+name);
     return g.id;
   },
   async broadcast(g){
@@ -3725,17 +3725,17 @@ const GRP={
     else if(!g.admins.includes(from))return;
     if(!g.members.includes(S.me.pub)){
       if(ex){S.groups.delete(g.id);await DB.del('groups',g.id);
-        toast('!! RETIRE DU GROUPE '+String(ex.name).toUpperCase());UI.renderChatList()}
+        toast('Retiré du groupe '+String(ex.name));UI.renderChatList()}
       return;
     }
     const merged={...(ex||{unread:0,lastMsg:'',lastTs:0,pin:false}),...g};
     S.groups.set(g.id,merged);await DB.put('groups',merged);
-    if(!ex)toast('>> AJOUTE AU GROUPE: '+String(g.name).toUpperCase());
+    if(!ex)toast('Ajouté au groupe : '+String(g.name));
     UI.renderChatList();UI.renderCommList();
   },
   async op(gid,fn){
     const g=S.groups.get(gid);
-    if(!g||!g.admins.includes(S.me.pub))return toast('!! RESERVE AUX ADMINS');
+    if(!g||!g.admins.includes(S.me.pub))return toast('Action réservée aux administrateurs');
     fn(g);g.lamport++;await DB.put('groups',g);
     await GRP.broadcast(g);UI.renderChatList();UI.renderCommList();
   }
@@ -3752,7 +3752,7 @@ const STATUS={TTL:24*3600e3,
       const r=await sendPayload(cid,{t:'status',sid,kind:content.kind,data:content.data,ts:now()});
       if(!r)Outbox.add(cid,{t:'status',sid,kind:content.kind,data:content.data,ts:now()});
     }
-    UI.renderStatusList();toast('>> STATUT PROPAGE (LIVRAISON HORS-LIGNE INCLUSE)');
+    UI.renderStatusList();toast('Statut publié (livraison hors ligne incluse)');
   },
   async purge(){for(const st of await DB.all('statuses'))if(now()-st.ts>STATUS.TTL)await DB.del('statuses',st.id)},
   async markViewed(st){if(st.owner===S.me.pub||st.seenByMe)return;
@@ -3767,12 +3767,12 @@ const CALL={
   pc:null,stream:null,remoteAudio:null,remoteVideo:null,pendingIce:[],earlyIce:new Map(),restartTimer:null,statsTimer:null,restarting:false,
   sig(pid,obj){sendPayload(pid,{t:'rtc',scope:'call',...obj},{eph:false})},
   async start(peerId,video){
-    if(!S.allowP2P)return toast('!! APPELS DIRECTS DESACTIVES — ACTIVEZ-LES EXPLICITEMENT DANS CFG');
-    if(S.call)return toast('!! APPEL DEJA EN COURS');
-    if(!onlineState(peerId))return toast('!! PAIR HORS LIGNE — IL SONNERA A SA RECONNEXION? NON: APPEL IMPOSSIBLE');
+    if(!S.allowP2P)return toast('Appels directs désactivés — activez le P2P dans Réglages');
+    if(S.call)return toast('Un appel est déjà en cours');
+    if(!onlineState(peerId))return toast('Contact hors ligne — appel indisponible pour le moment');
     S.call={peerId,video,dir:'out'};
     try{CALL.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{width:{ideal:640},height:{ideal:480}}:false})}
-    catch(e){S.call=null;return toast('!! ACCES MICRO/CAMERA REFUSE')}
+    catch(e){S.call=null;return toast('Accès au microphone ou à la caméra refusé')}
     CALL.setup(peerId);
     CALL.stream.getTracks().forEach(t=>CALL.pc.addTrack(t,CALL.stream));
     UI.showCall('Sonnerie en cours…');
@@ -3809,26 +3809,26 @@ const CALL={
       Notif.show(S.contacts.get(pid)?.name||'?','APPEL '+(m.video?'VIDEO':'AUDIO')+' ENTRANT',pid,false);
     }else if(m.a==='answer'&&CALL.pc){
       try{await CALL.pc.setRemoteDescription(m.sdp);await CALL.flushIce()}
-      catch(e){toast('!! ECHEC NEGOCIATION');CALL.end(true)}
+      catch(e){toast('Échec de négociation de l’appel');CALL.end(true)}
     }else if(m.a==='ice'){
       if(!m.c||typeof m.c!=='object')return;
       if(!S.call||S.call.peerId!==pid){const pending=CALL.earlyIce.get(pid)||[];if(pending.length<64)pending.push(m.c);CALL.earlyIce.set(pid,pending);return}
       if(CALL.pc&&CALL.pc.remoteDescription){try{await CALL.pc.addIceCandidate(m.c)}catch(e){}}
       else if(CALL.pendingIce.length<64)CALL.pendingIce.push(m.c)
     }else if(m.a==='end')CALL.end(false);
-    else if(m.a==='busy'){toast('!! LIGNE OCCUPEE');CALL.end(false)}
+    else if(m.a==='busy'){toast('Ligne occupée');CALL.end(false)}
   },
   async answer(){
     const{peerId,video,sdp}=S.call;
     try{CALL.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{width:{ideal:640},height:{ideal:480}}:false})}
-    catch(e){toast('!! ACCES MICRO/CAMERA REFUSE');return CALL.end(true)}
+    catch(e){toast('Accès au microphone ou à la caméra refusé');return CALL.end(true)}
     CALL.setup(peerId);UI.showCall('Connexion…');
     CALL.stream.getTracks().forEach(t=>CALL.pc.addTrack(t,CALL.stream));
     if(video)$('#local-video').srcObject=CALL.stream;
     try{await CALL.pc.setRemoteDescription(sdp);await CALL.flushIce();
       const an=await CALL.pc.createAnswer();await CALL.pc.setLocalDescription(an);
       CALL.sig(peerId,{a:'answer',sdp:{type:an.type,sdp:an.sdp}});
-    }catch(e){toast('!! ECHEC: '+e.message);CALL.end(true)}
+    }catch(e){toast('Échec de connexion : '+e.message);CALL.end(true)}
   },
   async end(notify=true){
     if(notify&&S.call)CALL.sig(S.call.peerId,{a:'end'});
@@ -3850,7 +3850,7 @@ const Notif={enabled:false,prefs:{sound:true,volume:35,tone:'tick',vibrate:true}
   async ask(){if(!Notif.supported())return 'unsupported';try{if(Notification.permission==='default')return await Notification.requestPermission();return Notification.permission}catch(e){return 'denied'}},
   beep(urgent=false){if(!Notif.prefs.sound)return;try{const a=Notif.ctx||(Notif.ctx=new(window.AudioContext||window.webkitAudioContext)());if(a.state==='suspended')a.resume();const base={tick:740,soft:520,alert:880}[Notif.prefs.tone]||740,vol=Math.max(0,Math.min(100,Notif.prefs.volume))/100*.16;[0,1].forEach(i=>{const o=a.createOscillator(),g=a.createGain(),at=a.currentTime+i*.18;o.type=Notif.prefs.tone==='soft'?'sine':'square';o.frequency.setValueAtTime(i?base*1.22:base,at);g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.018);g.gain.exponentialRampToValueAtTime(0.0001,at+(urgent?.15:.10));o.connect(g);g.connect(a.destination);o.start(at);o.stop(at+(urgent?.16:.11))})}catch(e){}},
   blink(){if(Notif.blinkT)return;let on=false;Notif.blinkT=setInterval(()=>{document.title=(on=!on)?'Nouvelle activité · Threnyx':Notif.baseTitle},1000);window.addEventListener('focus',()=>{clearInterval(Notif.blinkT);Notif.blinkT=null;document.title=Notif.baseTitle},{once:true})},
-  async offer(){const strip=$('#notif-permission');if(!strip)return;if(!Notif.supported()||Notification.permission!=='default')return;if(await DB.kvGet('notifDismissed'))return;strip.classList.remove('hidden')},
+  async offer(){const strip=$('#notif-permission');if(!strip)return;if(Notif.enabled||Push.state.enabled||!Notif.supported()||Notification.permission!=='default')return;if(await DB.kvGet('notifDismissed'))return;strip.classList.remove('hidden')},
   async request(){
     if(!Notif.supported()){Notif.enabled=false;await DB.kvSet('notif',false);const cb=$('#set-notif');if(cb)cb.checked=false;toast(PWA.isIOS()?'Notifications indisponibles ici : sur Safari iOS : touchez Partager puis « Sur l’écran d’accueil »':'Notifications système non prises en charge par ce navigateur');return false}
     const perm=await Notif.ask();
@@ -4753,7 +4753,7 @@ const Modal={
         <label class="check-row"><input type="checkbox" id="set-notif" ${Notif.enabled?'checked':''}>Notifications système discrètes (sans nom ni extrait)</label><p class="dim" style="font-size:.78rem;line-height:1.55;margin:2px 0 8px">Optionnelles et désactivées par défaut. Aucun nom de contact ni extrait de message n’est affiché sur l’écran verrouillé. Sans serveur push central obligatoire, la réception lorsque la PWA est fermée reste soumise aux limites iOS et Android et n’est pas garantie en arrière-plan.</p><label class="check-row"><input type="checkbox" id="set-notif-sound" ${Notif.prefs.sound?'checked':''}>Signal sonore dans l’application</label><label class="check-row"><input type="checkbox" id="set-notif-vibrate" ${Notif.prefs.vibrate?'checked':''}>Vibration courte</label><div class="range-row"><label for="set-notif-volume">Volume</label><input id="set-notif-volume" type="range" min="0" max="100" value="${Notif.prefs.volume}"><output id="notif-volume-out">${Notif.prefs.volume}</output></div><div class="field"><label for="set-notif-tone">Tonalité</label><select id="set-notif-tone"><option value="tick" ${Notif.prefs.tone==='tick'?'selected':''}>Tick</option><option value="soft" ${Notif.prefs.tone==='soft'?'selected':''}>Doux</option><option value="alert" ${Notif.prefs.tone==='alert'?'selected':''}>Alerte</option></select></div><button type="button" class="btn-sm" id="notif-test" style="width:100%">Tester le signal</button><label class="check-row"><input type="checkbox" id="set-p2p" ${S.allowP2P?'checked':''}>Autoriser le P2P et appels directs (votre IP peut être visible par le contact)</label><label class="check-row"><input type="checkbox" id="set-panic" ${S.panicEnabled?'checked':''}>Afficher le bouton d’effacement local</label><p class="dim" style="font-size:.78rem;line-height:1.52;margin:2px 0 8px">Désactivé par défaut. Ferme les liens et efface les données locales ; ne retire pas les éléments déjà reçus par les contacts ou publiés sur les relais.</p><button type="button" class="btn-sm" id="ask-notif" style="width:100%">Autoriser les notifications système</button><button type="button" class="btn-sm" id="install-pwa" style="width:100%;margin-top:8px">Installer Threnyx sur cet appareil</button><button type="button" class="btn-sm" id="open-first-guide" style="width:100%;margin-top:8px">Parcours premier contact</button><p class="dim" id="pwa-status" style="font-size:.78rem;line-height:1.55;margin-top:8px"></p><p class="dim" style="font-size:.76rem;line-height:1.55">Le son d’une notification système est contrôlé par Android ou iOS. Ici, vous réglez seulement le signal de l’application au premier plan ; les alertes système restent génériques.</p></details>
       <details><summary>Web Push (application fermée)</summary>
         <div id="push-status" class="security-strip"><strong>${esc(pushInfo.label)}</strong><br>${esc(pushInfo.detail)}</div>
-        <div class="field"><label for="push-relay-url">Relais Web Push serverless (wss://…/v1/ws ou /push)</label><input id="push-relay-url" autocomplete="off" spellcheck="false" value="${esc(Push.state.relayUrl)}" placeholder="wss://votre-relais.workers.dev/v1/ws"></div>
+        <div class="field"><label for="push-relay-url">Relais Web Push serverless (wss://…/v1/ws ou /push)</label><input id="push-relay-url" aria-describedby="push-status" autocomplete="off" spellcheck="false" value="${esc(Push.state.relayUrl)}" placeholder="wss://votre-relais.workers.dev/v1/ws"></div>
         <button type="button" class="btn-sm" id="push-save-relay" style="width:100%">Enregistrer l’adresse du relais</button>
         <label class="check-row" style="margin-top:6px"><input type="checkbox" id="set-push-wake" ${Push.state.wakePeers?'checked':''}>Réveiller les contacts compatibles après envoi (votre IP peut être vue par leur relais push)</label>
         <div class="agent-actions">
@@ -5000,7 +5000,7 @@ async function addPeer(pub,name,alias,cap=''){
   if(!r)Outbox.add(pub,hello);
   if(Push.state.enabled&&!S.contacts.get(pub)?.myPushTokenId&&!S.contacts.get(pub)?.agent)Push.shareWithPeer(pub).catch(()=>{});
   sendPayload(pub,{t:'presence'},{eph:true});
-  toast(r?'>> INVITATION EMISE VIA '+(r==='p2p'?'P2P':'RELAIS'):'>> INVITATION EN FILE — LIVREE A SA CONNEXION');
+  toast(r?'Invitation envoyée via '+(r==='p2p'?'P2P':'relais'):'Invitation mise en file — livrée à sa connexion');
   UI.openChat(pub);
 }
 const PWA={
@@ -5043,7 +5043,7 @@ function renderMe(){
 function initOnboard(){
   let obAvatar='',method='bio',stage=1;
   const stages=$$('.ob-step'),bars=$$('.ob-progress span');
-  const show=n=>{stage=n;stages.forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===n));bars.forEach((b,i)=>b.classList.toggle('active',i<n));$('#onboard').scrollTo({top:0,behavior:'smooth'})};
+  const show=n=>{stage=n;stages.forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===n));bars.forEach((b,i)=>b.classList.toggle('active',i<n));$('#onboard').scrollTo({top:0,behavior:'smooth'});const cur=stages.find(s=>Number(s.dataset.step)===n);cur?.querySelector('input,button:not(:disabled)')?.focus?.()};
   const choose=m=>{method=m;$('#ob-pick-bio').classList.toggle('selected',m==='bio');$('#ob-pick-bio').setAttribute('aria-pressed',m==='bio'?'true':'false');$('#ob-pick-pass').classList.toggle('selected',m==='pass');$('#ob-pick-pass').setAttribute('aria-pressed',m==='pass'?'true':'false');$('#ob-method-note').innerHTML=m==='bio'?'<b>Biométrie par défaut.</b> Votre empreinte ou visage ne quitte jamais l’appareil. Créez une sauvegarde chiffrée plus tard pour transférer votre identité.':'<b>Phrase secrète locale.</b> Elle ne sera demandée que pour ouvrir votre coffre ou restaurer une sauvegarde.';$('#ob-ready-note').innerHTML=m==='bio'?'<strong>Face ID ou empreinte</strong><br>Confirmez l’activation avec la protection de votre appareil. Ensuite, l’ouverture sera immédiate.':'<strong>Phrase secrète</strong><br>Vous choisirez une phrase secrète locale (12 caractères minimum) pour chiffrer votre coffre.'};
   $('#ob-avatar').onchange=async e=>{const f=e.target.files[0];if(!f)return;obAvatar=await compressImage(f,140,.7);const avatar=Safe.image(obAvatar);$('#ob-ascii').innerHTML=avatar?`<img src="${esc(avatar)}" alt="">`:'T'};
   $('#ob-next-profile').onclick=()=>{const name=Safe.text(($('#ob-name').value||'').trim(),30);if(!name)return toast('Nom affiché requis');show(2)};
@@ -5143,9 +5143,10 @@ function bindEvents(){
       if(tab==='comm')UI.renderCommList();
     };
     t.onkeydown=e=>{
-      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End'){
         e.preventDefault();
-        const next=tabEls[(idx+(e.key==='ArrowRight'?1:-1)+tabEls.length)%tabEls.length];
+        const nextIdx=e.key==='Home'?0:e.key==='End'?tabEls.length-1:(idx+(e.key==='ArrowRight'?1:-1)+tabEls.length)%tabEls.length;
+        const next=tabEls[nextIdx];
         next.focus();next.click();
       }
     };
@@ -5160,14 +5161,14 @@ function bindEvents(){
   $('#empty-open-settings').onclick=()=>Modal.settings();
   $('#open-profile').onclick=()=>Modal.settings();
   $('#fab-status').onclick=()=>Modal.newStatus();
-  $('#back-btn').onclick=()=>{ChatSearch.purge();$('#main').classList.remove('open');S.activeChat=null};
+  $('#back-btn').onclick=()=>{ChatSearch.purge();const prev=S.activeChat;$('#main').classList.remove('open');S.activeChat=null;(prev&&$(`#list-chats .row[data-chat="${prev}"]`)||$('#search'))?.focus?.()};
   $('#ch-info').onclick=()=>{
     if(!S.activeChat)return;
     S.activeChat.startsWith('g_')?Modal.groupInfo(S.activeChat):Modal.contactInfo(S.activeChat)};
   $('#btn-call-audio').onclick=()=>{if(S.activeChat&&!S.activeChat.startsWith('g_'))CALL.start(S.activeChat,false);
-    else toast('!! APPELS DE GROUPE NON SUPPORTES')};
+    else toast('Appels de groupe non pris en charge')};
   $('#btn-call-video').onclick=()=>{if(S.activeChat&&!S.activeChat.startsWith('g_'))CALL.start(S.activeChat,true);
-    else toast('!! APPELS DE GROUPE NON SUPPORTES')};
+    else toast('Appels de groupe non pris en charge')};
 
   /* Recherche locale éphémère dans la conversation ouverte (aucun index persistant) */
   $('#btn-find').onclick=()=>ChatSearch.toggle();
@@ -5223,20 +5224,20 @@ function bindEvents(){
     let data='';for(const[max,q]of targets){data=await compressImage(file,max,q);if(data.length<=cap)return {data,relaySafe:!p2p||data.length<=720000}}
     return {data,relaySafe:false};
   }
-  $('#btn-attach').onclick=()=>{if(!S.activeChat)return;const agent=AgentBridge.recordFor(S.activeChat);if(agent&&(!AgentBridge.can(S.activeChat,'image')&&!AgentBridge.can(S.activeChat,'file')))return toast('!! MEDIAS NON AUTORISES POUR CET AGENT');S.fileDialog=true;Vault.pause();$('#file-input').click()};
+  $('#btn-attach').onclick=()=>{if(!S.activeChat)return;const agent=AgentBridge.recordFor(S.activeChat);if(agent&&(!AgentBridge.can(S.activeChat,'image')&&!AgentBridge.can(S.activeChat,'file')))return toast('Médias non autorisés pour cet agent');S.fileDialog=true;Vault.pause();$('#file-input').click()};
   $('#file-input').onchange=async e=>{S.fileDialog=false;Vault.touch();
     const P2P_RAW_MAX=8*1048576,RELAY_DATA_MAX=720000;
     for(const f of e.target.files){
       if(!S.activeChat)break;
       const isImg=f.type.startsWith('image'),isVid=f.type.startsWith('video'),agentKind=isImg?'image':'file';
-      if(!AgentBridge.can(S.activeChat,agentKind)){toast('!! '+agentKind.toUpperCase()+' NON AUTORISE POUR CET AGENT');continue}
-      if(f.size>P2P_RAW_MAX){toast('!! '+f.name.toUpperCase()+' DEPASSE 8 MO');continue}
+      if(!AgentBridge.can(S.activeChat,agentKind)){toast(agentKind+' non autorisé pour cet agent');continue}
+      if(f.size>P2P_RAW_MAX){toast(f.name+' dépasse 8 Mo');continue}
       try{
         const peer=S.peers.get(S.activeChat),p2p=!!peer&&peer.dc.readyState==='open';
         const prepared=isImg?await prepareChatImage(f,p2p):{data:await fileToB64(f),relaySafe:false};
-        if(!p2p&&prepared.data.length>RELAY_DATA_MAX){toast('>> '+f.name.toUpperCase()+' EST TROP VOLUMINEUX POUR RELAIS — EN ATTENTE DU LIEN P2P');}
+        if(!p2p&&prepared.data.length>RELAY_DATA_MAX){toast(f.name+' dépasse la limite relais — en attente du lien P2P');}
         await MSG.sendText(S.activeChat,'',{kind:isImg?'image':isVid?'video':'file',name:Safe.text(f.name,120)||'piece_jointe',size:f.size,data:prepared.data});
-      }catch(err){toast('!! ECHEC DE LECTURE OU DE COMPRESSION DU FICHIER')}
+      }catch(err){toast('Échec de lecture ou de compression du fichier')}
     }
     e.target.value='';
   };
@@ -5244,11 +5245,11 @@ function bindEvents(){
   /* Notes vocales */
   async function startVoice(){
     if(!S.activeChat)return;
-    if(!AgentBridge.can(S.activeChat,'voice'))return toast('!! NOTE VOCALE NON AUTORISEE POUR CET AGENT');
+    if(!AgentBridge.can(S.activeChat,'voice'))return toast('Note vocale non autorisée pour cet agent');
     if(S.mediaRec){S.mediaRec.stop();return}
     let stream;
     try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-    catch(e){return toast('!! MICRO REFUSE')}
+    catch(e){return toast('Accès au microphone refusé')}
     const chunks=[],rec=new MediaRecorder(stream);
     S.mediaRec=rec;sendBtn.classList.add('rec');sendBtn.textContent='Arrêter';
     rec.ondataavailable=e=>chunks.push(e.data);

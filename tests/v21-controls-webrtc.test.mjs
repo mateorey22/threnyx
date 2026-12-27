@@ -237,6 +237,9 @@ assert.ok(!source.includes('TERMINAL NOSTR-MESH') && !source.includes('NETWORK S
 assert.ok(source.includes('--bg:#f5f8fc') && source.includes('html[data-theme="dark"]{\n  --bg:#111418') && source.includes('--accent:#1e54e6'), 'le thème clair froid, le mode nuit graphite et l’accent cobalt doivent être cohérents');
 assert.ok(source.includes("const upName=x=>esc(x||'');"), 'les noms affichés doivent respecter la casse naturelle');
 assert.ok(source.includes('order:99;border-bottom:none;border-top:1px solid var(--line)'), 'la navigation au pouce en bas d’écran doit être active sur mobile');
+assert.ok(source.includes('aria-controls="list-chats"') && source.includes('aria-labelledby="tab-chats"') && source.includes("e.key==='Home'||e.key==='End'"), 'les onglets doivent exposer aria-controls/aria-labelledby et prendre en charge Début/Fin au clavier');
+assert.ok(source.includes('id="push-relay-url" aria-describedby="push-status"'), 'le champ de relais push doit être relié à son statut honnête via aria-describedby');
+assert.ok(!source.includes('!! APPELS DE GROUPE') && !source.includes('!! MICRO REFUSE') && !source.includes('DANS CFG') && !source.includes('IL SONNERA A SA RECONNEXION?'), 'les retours d’action de la conversation et des appels doivent utiliser une formulation naturelle sans référence obsolète');
 
 // Vérification comportementale hors ligne du client Web Push (opt-in, CSP stricte, capacités anonymes chiffrées, révocation, zéro identité au relais)
 {
