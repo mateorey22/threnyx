@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aR1BCHrKRNRLbzI3O/3Fj1PKkJgc4fytO/bs89vhHto=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; connect-src 'self' wss: blob:; worker-src 'self' blob:; manifest-src 'self' blob:; font-src data:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lgxb79IogeFUopHFibr3aR2rjlqwfh6QvKSBdG8ZWTI=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; connect-src 'self' wss: blob:; worker-src 'self' blob:; manifest-src 'self' blob:; font-src data:; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'">
 <meta name="theme-color" content="#f5f8fc">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -202,12 +202,12 @@ body.panic-flame #app,body.panic-flame #onboard{filter:contrast(1.15) saturate(.
 .bubble .file-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:8px 10px;margin-bottom:5px;border-radius:10px;font-size:.82rem;text-decoration:none}
 .bubble.out .file-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
 .bubble.out .file-chip small{color:rgba(255,255,255,.82)}
-.bubble .actions{position:absolute;top:6px;right:6px;min-width:30px;min-height:30px;padding:0;border:none;border-radius:8px;background:transparent;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:.75}
+.bubble .actions{position:absolute;top:4px;right:4px;min-width:38px;min-height:38px;padding:0;border:none;border-radius:8px;background:transparent;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:center;opacity:.75}
 .bubble .actions:hover,.bubble .actions:focus-visible{opacity:1;background:var(--surface-2);color:var(--ink)}
 .bubble.out .actions{color:rgba(255,255,255,.82)}
 .bubble.out .actions:hover,.bubble.out .actions:focus-visible{background:rgba(255,255,255,.18);color:#fff}
 .reacts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.reacts .react-chip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:.78rem;min-height:28px;padding:2px 8px;border-radius:999px;font-weight:600}
+.reacts .react-chip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:.78rem;min-height:34px;padding:3px 10px;border-radius:999px;font-weight:600}
 .reacts .react-chip.mine{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .bubble.out .reacts .react-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
 .bubble.out .reacts .react-chip.mine{background:#fff;color:var(--accent);border-color:#fff}
@@ -220,7 +220,7 @@ body.panic-flame #app,body.panic-flame #onboard{filter:contrast(1.15) saturate(.
 .voice-player{display:flex;align-items:center;gap:10px;min-width:210px;max-width:300px;background:var(--surface-2);border:1px solid var(--line);padding:8px 10px;margin-bottom:6px;border-radius:12px}
 .bubble.out .voice-player{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26)}
 .voice-player audio{display:none}
-.voice-play{appearance:none;width:34px;height:34px;min-height:34px;padding:0;border:none;border-radius:50%;background:var(--accent);color:transparent;font-size:0;display:grid;place-items:center;flex-shrink:0}
+.voice-play{appearance:none;width:40px;height:40px;min-height:40px;padding:0;border:none;border-radius:50%;background:var(--accent);color:transparent;font-size:0;display:grid;place-items:center;flex-shrink:0}
 .bubble.out .voice-play{background:#fff}
 .voice-play::before{content:'▶';display:block;color:#fff;font-size:12px;line-height:1;transform:translateX(1px)}
 .bubble.out .voice-play::before{color:var(--accent)}
@@ -336,7 +336,10 @@ details>*:not(summary){margin-top:10px}
   .tab{flex-direction:column;gap:3px;min-height:52px;font-size:.72rem}
   .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
   .nav-action b{display:none}
-  .nav-action.nav-contact{padding:0;width:40px;height:40px;border-radius:50%}
+  .nav-action.nav-contact{padding:0;width:44px;height:44px;border-radius:50%}
+  #toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .bubble .actions{min-width:44px;min-height:44px}
+  .reacts .react-chip{min-height:38px;padding:4px 10px}
   #main{position:fixed;inset:0;z-index:50;transform:translateX(100%);transition:transform .22s ease}
   #main.open{transform:translateX(0)}
   #back-btn{display:inline-flex}
@@ -356,7 +359,7 @@ details>*:not(summary){margin-top:10px}
 <div id="onboard" role="region" aria-label="Création ou récupération d’identité Threnyx">
   <div class="ob-flow">
     <header class="ob-flow-head"><div class="ob-flow-mark"><img src="./icon-192.png" alt="Threnyx" width="24" height="24"></div><div><b>Threnyx</b><p>Votre identité reste sur cet appareil</p></div></header>
-    <div class="ob-progress" aria-label="Progression en 3 étapes"><span class="active"></span><span></span><span></span></div>
+    <div class="ob-progress" role="progressbar" aria-label="Progression en 3 étapes" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Étape 1 sur 3"><span class="active"></span><span></span><span></span></div>
     <section class="ob-step active" data-step="1" aria-labelledby="ob-title-1">
       <div class="ob-kicker">Étape 1 sur 3</div>
       <h1 id="ob-title-1">Créer votre identité</h1><p>Choisissez le nom affiché à vos contacts. Aucun numéro de téléphone n’est demandé.</p>
@@ -4095,6 +4098,7 @@ const Push={
     };
     Notif.enabled=true;
     await DB.kvSet('notif',true);
+    if(typeof $==='function')$('#notif-permission')?.classList.add('hidden');
     await Push.save();
     await Push.syncAllPeers();
     return true;
@@ -5043,7 +5047,7 @@ function renderMe(){
 function initOnboard(){
   let obAvatar='',method='bio',stage=1;
   const stages=$$('.ob-step'),bars=$$('.ob-progress span');
-  const show=n=>{stage=n;stages.forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===n));bars.forEach((b,i)=>b.classList.toggle('active',i<n));$('#onboard').scrollTo({top:0,behavior:'smooth'});const cur=stages.find(s=>Number(s.dataset.step)===n);cur?.querySelector('input,button:not(:disabled)')?.focus?.()};
+  const show=n=>{stage=n;stages.forEach(s=>s.classList.toggle('active',Number(s.dataset.step)===n));bars.forEach((b,i)=>b.classList.toggle('active',i<n));const prog=$('.ob-progress');if(prog){prog.setAttribute('aria-valuenow',String(n));prog.setAttribute('aria-valuetext',`Étape ${n} sur 3`)}$('#onboard').scrollTo({top:0,behavior:'smooth'});const cur=stages.find(s=>Number(s.dataset.step)===n);cur?.querySelector('input,button:not(:disabled)')?.focus?.()};
   const choose=m=>{method=m;$('#ob-pick-bio').classList.toggle('selected',m==='bio');$('#ob-pick-bio').setAttribute('aria-pressed',m==='bio'?'true':'false');$('#ob-pick-pass').classList.toggle('selected',m==='pass');$('#ob-pick-pass').setAttribute('aria-pressed',m==='pass'?'true':'false');$('#ob-method-note').innerHTML=m==='bio'?'<b>Biométrie par défaut.</b> Votre empreinte ou visage ne quitte jamais l’appareil. Créez une sauvegarde chiffrée plus tard pour transférer votre identité.':'<b>Phrase secrète locale.</b> Elle ne sera demandée que pour ouvrir votre coffre ou restaurer une sauvegarde.';$('#ob-ready-note').innerHTML=m==='bio'?'<strong>Face ID ou empreinte</strong><br>Confirmez l’activation avec la protection de votre appareil. Ensuite, l’ouverture sera immédiate.':'<strong>Phrase secrète</strong><br>Vous choisirez une phrase secrète locale (12 caractères minimum) pour chiffrer votre coffre.'};
   $('#ob-avatar').onchange=async e=>{const f=e.target.files[0];if(!f)return;obAvatar=await compressImage(f,140,.7);const avatar=Safe.image(obAvatar);$('#ob-ascii').innerHTML=avatar?`<img src="${esc(avatar)}" alt="">`:'T'};
   $('#ob-next-profile').onclick=()=>{const name=Safe.text(($('#ob-name').value||'').trim(),30);if(!name)return toast('Nom affiché requis');show(2)};

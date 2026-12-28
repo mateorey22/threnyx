@@ -239,6 +239,9 @@ assert.ok(source.includes("const upName=x=>esc(x||'');"), 'les noms affichés do
 assert.ok(source.includes('order:99;border-bottom:none;border-top:1px solid var(--line)'), 'la navigation au pouce en bas d’écran doit être active sur mobile');
 assert.ok(source.includes('aria-controls="list-chats"') && source.includes('aria-labelledby="tab-chats"') && source.includes("e.key==='Home'||e.key==='End'"), 'les onglets doivent exposer aria-controls/aria-labelledby et prendre en charge Début/Fin au clavier');
 assert.ok(source.includes('id="push-relay-url" aria-describedby="push-status"'), 'le champ de relais push doit être relié à son statut honnête via aria-describedby');
+assert.ok(source.includes('#toasts{bottom:calc(76px + env(safe-area-inset-bottom))}'), 'les toasts mobiles doivent rester au-dessus de la barre au pouce et de la saisie');
+assert.ok(source.includes('role="progressbar" aria-label="Progression en 3 étapes"') && source.includes("prog.setAttribute('aria-valuenow',String(n))"), 'la barre de progression de l’écran initial doit exposer et mettre à jour aria-valuenow');
+assert.ok(source.includes("if(typeof $==='function')$('#notif-permission')?.classList.add('hidden');"), 'l’activation Web Push doit masquer la bannière de notification devenue redondante');
 assert.ok(!source.includes('!! APPELS DE GROUPE') && !source.includes('!! MICRO REFUSE') && !source.includes('DANS CFG') && !source.includes('IL SONNERA A SA RECONNEXION?'), 'les retours d’action de la conversation et des appels doivent utiliser une formulation naturelle sans référence obsolète');
 
 // Vérification comportementale hors ligne du client Web Push (opt-in, CSP stricte, capacités anonymes chiffrées, révocation, zéro identité au relais)
